@@ -138,13 +138,12 @@ footer{margin:40px 0 0;padding:18px 0 96px;border-top:1px solid var(--line);font
   .grupo header small{display:none}
 }
 
-/* celular: os 7 apps juntos, 2 por linha (sem separar por grupos); o app grátis da população ocupa a linha toda */
+/* celular: os 8 apps juntos, 2 por linha (sem separar por grupos) */
 @media (max-width:640px){
   main.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:40px}
   .grupo,.grupo .apps{display:contents}
   .grupo header{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .sobre,footer{grid-column:1/-1}
-  #populacao .app{grid-column:1/-1}
   .sobre{margin-top:38px}
   footer{margin-top:30px}
 }
