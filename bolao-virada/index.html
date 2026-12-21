@@ -323,7 +323,8 @@ function criarDemo(){
   const uid = () => 'x' + Math.random().toString(36).slice(2, 10);
   const db = {
     bolao_config: [{ id:1, aberto:true, prazo:'2026-12-29T02:59:00Z', resultado:null, comprovante_url:null, bolao_jogos:null, bolao_comprovante_url:null }],
-    bolao_participantes: [], bolao_contatos: [], bolao_palpites: []
+    bolao_participantes: [], bolao_contatos: [], bolao_palpites: [],
+    bolao_arquivos: [{ id:'exemplo', tipo:'pagamento', mime:'image/svg+xml', dados:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#eee"/><text x="150" y="105" font-size="18" text-anchor="middle" font-family="sans-serif">Comprovante de exemplo</text></svg>') }]
   };
   let pid = 1;
   [['Carlos Mendes','Carlos (Civil 8º)','11987650001','pago',[4,12,23,35,41,58]],
@@ -335,20 +336,22 @@ function criarDemo(){
   .forEach(([nome, apelido, zap, status, n], i) => {
     const id = uid();
     const an = status === 'analise';
-    db.bolao_participantes.push({ id, codigo:'DEM' + (i+1) + 'A', apelido, cotas:1, status: an ? 'pendente' : status, comprovante_path: an ? 'pagamentos/DEM' + (i+1) + 'A/exemplo.jpg' : null, comprovante_em: an ? new Date().toISOString() : null, criado_em:new Date(Date.now() - (9-i)*36e5).toISOString() });
+    db.bolao_participantes.push({ id, codigo:'DEM' + (i+1) + 'A', apelido, cotas:1, status: an ? 'pendente' : status, comprovante_path: an ? 'db:exemplo' : null, comprovante_em: an ? new Date().toISOString() : null, criado_em:new Date(Date.now() - (9-i)*36e5).toISOString() });
     db.bolao_contatos.push({ participante_id:id, nome, whatsapp:zap });
     db.bolao_palpites.push({ id:pid++, participante_id:id, numeros:n });
   });
-  let logado = false; const arquivos = {};
+  let logado = false;
   const clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
   function from(t){
-    const q = { filtros:[], upd:null, unico:false };
+    const q = { filtros:[], upd:null, ins:null, unico:false };
     const api = {
       select(){ return api; }, order(){ return api; },
       eq(k, v){ q.filtros.push([k, v]); return api; },
       single(){ q.unico = true; return api; },
       update(v){ q.upd = v; return api; },
+      insert(v){ q.ins = v; return api; },
       then(ok, err){
+        if (q.ins){ const row = { id: uid(), ...clone(q.ins) }; db[t].push(row); return Promise.resolve({ data: q.unico ? clone(row) : [clone(row)], error:null }).then(ok, err); }
         let rows = db[t].filter(r => q.filtros.every(([k, v]) => r[k] === v));
         if (t === 'bolao_contatos' && !logado) rows = [];
         if (q.upd){ rows.forEach(r => Object.assign(r, clone(q.upd))); return Promise.resolve({ data:null, error:null }).then(ok, err); }
@@ -360,10 +363,11 @@ function criarDemo(){
   return {
     from,
     async rpc(nome, a){
-      if (nome === 'bolao_anexar_comprovante'){
+      if (nome === 'bolao_enviar_comprovante'){
         const p = db.bolao_participantes.find(x => x.codigo === a.p_codigo.toUpperCase() && x.status === 'pendente');
         if (!p) return { error:{ message:'Inscrição não encontrada ou já confirmada.' } };
-        p.comprovante_path = a.p_path; p.comprovante_em = new Date().toISOString(); return { data:true, error:null };
+        const aid = uid(); db.bolao_arquivos.push({ id:aid, tipo:'pagamento', participante_id:p.id, mime:a.p_mime, dados:a.p_dados });
+        p.comprovante_path = 'db:' + aid; p.comprovante_em = new Date().toISOString(); return { data:true, error:null };
       }
       const c = db.bolao_config[0];
       if (!c.aberto || new Date() > new Date(c.prazo)) return { error:{ message:'As inscrições estão encerradas.' } };
@@ -372,13 +376,6 @@ function criarDemo(){
       db.bolao_contatos.push({ participante_id:id, nome:a.p_nome, whatsapp:a.p_whatsapp });
       db.bolao_palpites.push({ id:pid++, participante_id:id, numeros:[...a.p_numeros].sort((x, y) => x - y) });
       return { data:codigo, error:null };
-    },
-    storage: {
-      from(){ return {
-        async upload(path, file){ arquivos[path] = URL.createObjectURL(file); return { data:{ path }, error:null }; },
-        getPublicUrl(path){ return { data:{ publicUrl: arquivos[path] } }; },
-        async createSignedUrl(path){ return { data:{ signedUrl: arquivos[path] }, error: arquivos[path] ? null : { message:'Arquivo de exemplo' } }; }
-      }; }
     },
     auth: {
       async signInWithPassword(){ logado = true; return { error:null }; },
@@ -512,30 +509,56 @@ async function copiar(txt, btn){
   setTimeout(() => btn.textContent = t, 1600);
 }
 
-/* ---------- Comprovantes ---------- */
+/* ---------- Comprovantes (guardados no banco, imagem comprimida) ---------- */
 const TIPOS = ['image/jpeg','image/png','image/webp','application/pdf'];
-const extDe = f => ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'})[f.type] || 'bin';
-function validarArquivo(f, maxMB){
-  if (!f) return 'Escolha o arquivo do comprovante.';
-  if (!TIPOS.includes(f.type)) return 'Envie uma imagem (JPG, PNG, WEBP) ou um PDF.';
-  if (f.size > maxMB * 1048576) return `O arquivo passa de ${maxMB} MB. Envie um print menor.`;
-  return '';
+function lerComoDataURL(f){ return new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(f); }); }
+async function prepararArquivo(f){
+  if (!f) throw new Error('Escolha o arquivo do comprovante.');
+  if (!TIPOS.includes(f.type) && !f.type.startsWith('image/')) throw new Error('Envie uma foto/print (imagem) ou um PDF.');
+  if (f.type === 'application/pdf'){
+    if (f.size > 2 * 1048576) throw new Error('O PDF passa de 2 MB. Mande um print da tela em vez do PDF.');
+    return { mime: 'application/pdf', dados: await lerComoDataURL(f) };
+  }
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('Imagem inválida.')); i.src = url; });
+    const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.82, dados = c.toDataURL('image/jpeg', q);
+    while (dados.length > 2500000 && q > 0.4){ q -= 0.15; dados = c.toDataURL('image/jpeg', q); }
+    return { mime: 'image/jpeg', dados };
+  } finally { URL.revokeObjectURL(url); }
 }
 async function anexarComprovante(codigo, input, msgEl, btn){
   msg(msgEl, '');
-  const f = input.files[0], erro = validarArquivo(f, 5);
-  if (erro) return msg(msgEl, erro);
   btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
-  const path = `pagamentos/${codigo}/${Date.now()}.${extDe(f)}`;
-  const up = await sb.storage.from('bolao-comprovantes').upload(path, f, { contentType: f.type });
-  let erroFinal = up.error;
-  if (!erroFinal){ const r = await sb.rpc('bolao_anexar_comprovante', { p_codigo: codigo, p_path: path }); erroFinal = r.error; }
-  btn.disabled = false; btn.textContent = t;
-  if (erroFinal) return msg(msgEl, erroFinal.message || 'Não foi possível enviar. Tente de novo.');
-  input.value = '';
-  msg(msgEl, 'Comprovante enviado! Agora é só aguardar a confirmação do organizador.', 'ok');
-  carregar();
+  try {
+    const a = await prepararArquivo(input.files[0]);
+    const { error } = await sb.rpc('bolao_enviar_comprovante', { p_codigo: codigo, p_mime: a.mime, p_dados: a.dados });
+    if (error) throw error;
+    input.value = '';
+    msg(msgEl, 'Comprovante enviado! Agora é só aguardar a confirmação do organizador.', 'ok');
+    carregar();
+  } catch (e) { msg(msgEl, e.message || 'Não foi possível enviar. Tente de novo.'); }
+  finally { btn.disabled = false; btn.textContent = t; }
 }
+async function mostrarArquivo(ref, alvo){
+  const el = $(alvo); if (!el) return;
+  if (!ref) return;
+  if (/^https?:/.test(ref)){ el.innerHTML = `<a class="btn peq" href="${esc(ref)}" target="_blank" rel="noopener">Abrir</a>`; return; }
+  el.innerHTML = '<span class="muted">Carregando…</span>';
+  const { data, error } = await sb.from('bolao_arquivos').select('mime,dados').eq('id', ref.replace(/^db:/, '')).single();
+  if (error || !data){ el.innerHTML = '<span class="muted">Não foi possível abrir o arquivo.</span>'; return; }
+  const blob = await (await fetch(data.dados)).blob(), url = URL.createObjectURL(blob);
+  el.innerHTML = data.mime === 'application/pdf'
+    ? `<a class="btn peq" href="${url}" target="_blank" rel="noopener">Abrir PDF</a>`
+    : `<div class="prev"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Comprovante" style="max-width:100%;max-height:420px"></a></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-arq]'); if (!b) return;
+  mostrarArquivo(b.dataset.arq, b.dataset.alvo);
+});
 
 /* ---------- Dados ---------- */
 async function carregar(){
@@ -583,10 +606,12 @@ function renderLista(){
   const c = S.config, jb = jogosBolao();
   $('comprovanteBox').innerHTML = `<h2>Comprovantes</h2>
     <div class="pessoa"><div><b>Jogos simples</b><br><span class="muted">${c.comprovante_url ? 'Registrados no app da Caixa' : 'Aparece aqui quando os jogos forem registrados'}</span></div>
-      ${c.comprovante_url ? `<a class="btn peq" href="${esc(c.comprovante_url)}" target="_blank" rel="noopener">Ver</a>` : ''}</div>
+      ${c.comprovante_url ? `<button class="btn peq" data-arq="${esc(c.comprovante_url)}" data-alvo="pubJogos">Ver</button>` : ''}</div>
+    <div id="pubJogos"></div>
     <div class="pessoa"><div><b>Bolão oficial</b><br><span class="muted">${c.bolao_comprovante_url ? 'Recibo da lotérica' : 'Aparece aqui quando o bolão for registrado'}</span>
       ${jb.length ? jb.map(j => `<div style="margin-top:6px">${bolas(j)}</div>`).join('') : ''}</div>
-      ${c.bolao_comprovante_url ? `<a class="btn peq" href="${esc(c.bolao_comprovante_url)}" target="_blank" rel="noopener">Ver</a>` : ''}</div>`;
+      ${c.bolao_comprovante_url ? `<button class="btn peq" data-arq="${esc(c.bolao_comprovante_url)}" data-alvo="pubBolao">Ver</button>` : ''}</div>
+    <div id="pubBolao"></div>`;
   const ordem = {pago:0, pendente:1, cancelado:2};
   const lista = S.parts.filter(p => p.status !== 'cancelado').sort((a, b) => ordem[a.status] - ordem[b.status]);
   $('lista').innerHTML = lista.length ? lista.map(p => `
@@ -703,7 +728,7 @@ function renderAdmin(){
       <b>${esc(ct.nome || p.apelido)}</b> <span class="tag ${p.status}">${p.status}</span><br>
       <span class="muted">${esc(p.apelido)} · código ${esc(p.codigo)}</span>
       <div style="margin-top:6px">${bolas(palpiteDe(p.id))}</div>
-      ${p.comprovante_path ? `<div style="margin-top:6px" id="cv-${p.id}"><button class="btn sec peq" data-ver="${esc(p.comprovante_path)}" data-alvo="cv-${p.id}">Ver comprovante</button> <span class="muted">enviado ${dataHora(p.comprovante_em)}</span></div>` : '<div class="muted" style="margin-top:6px">Sem comprovante no app</div>'}
+      ${p.comprovante_path ? `<div style="margin-top:6px" id="cv-${p.id}"><button class="btn sec peq" data-arq="${esc(p.comprovante_path)}" data-alvo="cv-${p.id}">Ver comprovante</button> <span class="muted">enviado ${dataHora(p.comprovante_em)}</span></div>` : '<div class="muted" style="margin-top:6px">Sem comprovante no app</div>'}
       ${ct.whatsapp ? `<a class="muted" href="https://wa.me/55${esc(ct.whatsapp.replace(/^55/, ''))}" target="_blank" rel="noopener">WhatsApp ${esc(ct.whatsapp)}</a>` : ''}
     </div><div class="linha" style="flex-direction:column;align-items:stretch">
       ${p.status !== 'pago' ? `<button class="btn peq" data-st="pago" data-id="${p.id}">Confirmar pago</button>` : `<button class="btn sec peq" data-st="pendente" data-id="${p.id}">Desfazer</button>`}
@@ -721,14 +746,6 @@ function renderAdmin(){
   $('aSaldoInfo').textContent = `${pg.length} pagos × ${brl(SALDO_POR_PESSOA)}. Os jogos simples custam ${brl(pg.length * CONFIG.VALOR_JOGO_SIMPLES)}. Na lotérica, o bolão da Mega precisa de 2 a 100 cotas, até 10 apostas por recibo, todas com a mesma quantidade de dezenas.`;
 }
 $('aLista').onclick = async e => {
-  const v = e.target.closest('button[data-ver]');
-  if (v){
-    v.disabled = true;
-    const { data, error } = await sb.storage.from('bolao-comprovantes').createSignedUrl(v.dataset.ver, 3600);
-    if (error || !data) { v.textContent = 'Não foi possível abrir'; return; }
-    $(v.dataset.alvo).innerHTML = `<a class="btn peq" href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Abrir comprovante</a>`;
-    return;
-  }
   const b = e.target.closest('button[data-st]'); if (!b) return;
   if (b.dataset.st === 'cancelado' && confirmarCancel !== b.dataset.id){ confirmarCancel = b.dataset.id; renderAdmin(); return; }
   confirmarCancel = null; b.disabled = true;
@@ -759,29 +776,27 @@ $('cSalvar').onclick = async () => {
 };
 
 function mostrarAtual(){
-  const c = S.config, link = (u, t) => u ? `<div class="prev"><a class="btn peq" href="${esc(u)}" target="_blank" rel="noopener">${t}</a><span class="muted">já publicado para o grupo</span></div>` : '<p class="muted" style="margin-top:6px">Nada enviado ainda.</p>';
-  $('atualJogos').innerHTML = link(c.comprovante_url, 'Ver print atual');
-  $('atualBolao').innerHTML = link(c.bolao_comprovante_url, 'Ver recibo atual');
+  const c = S.config, bloco = (ref, alvo) => ref
+    ? `<div class="prev"><button class="btn peq" data-arq="${esc(ref)}" data-alvo="${alvo}">Ver o que está publicado</button><span class="muted">já visível para o grupo</span></div><div id="${alvo}"></div>`
+    : '<p class="muted" style="margin-top:6px">Nada enviado ainda.</p>';
+  $('atualJogos').innerHTML = bloco(c.comprovante_url, 'verJogos');
+  $('atualBolao').innerHTML = bloco(c.bolao_comprovante_url, 'verBolao');
 }
-async function enviarPublico(input, campo, msgEl, btn){
-  msg('cMsg', '');
-  const f = input.files[0], erro = validarArquivo(f, 8);
-  if (erro) return msg(msgEl, erro);
+async function enviarPublico(input, campo, tipo, msgEl, btn){
   btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
-  const path = `prints/${campo}-${Date.now()}.${extDe(f)}`;
-  const up = await sb.storage.from('bolao-publico').upload(path, f, { contentType: f.type });
-  let error = up.error;
-  if (!error){
-    const url = sb.storage.from('bolao-publico').getPublicUrl(path).data.publicUrl;
-    error = (await sb.from('bolao_config').update({ [campo]: url }).eq('id', 1)).error;
-  }
-  btn.disabled = false; btn.textContent = t;
-  if (error) return msg(msgEl, 'Erro ao enviar: ' + error.message);
-  input.value = ''; await carregar(); mostrarAtual();
-  $(msgEl).insertAdjacentHTML('beforeend', '<div class="msg ok">Enviado! Já aparece para todos na aba Participantes.</div>');
+  try {
+    const a = await prepararArquivo(input.files[0]);
+    const ins = await sb.from('bolao_arquivos').insert({ tipo, mime: a.mime, dados: a.dados }).select('id').single();
+    if (ins.error) throw ins.error;
+    const up = await sb.from('bolao_config').update({ [campo]: 'db:' + ins.data.id }).eq('id', 1);
+    if (up.error) throw up.error;
+    input.value = ''; await carregar(); mostrarAtual();
+    $(msgEl).insertAdjacentHTML('beforeend', '<div class="msg ok">Enviado! Já aparece para todos na aba Participantes.</div>');
+  } catch (e) { $(msgEl).insertAdjacentHTML('beforeend', `<div class="msg erro">${esc(e.message || 'Erro ao enviar.')}</div>`); }
+  finally { btn.disabled = false; btn.textContent = t; }
 }
-$('btUpJogos').onclick = () => enviarPublico($('upJogos'), 'comprovante_url', 'atualJogos', $('btUpJogos'));
-$('btUpBolao').onclick = () => enviarPublico($('upBolao'), 'bolao_comprovante_url', 'atualBolao', $('btUpBolao'));
+$('btUpJogos').onclick = () => enviarPublico($('upJogos'), 'comprovante_url', 'jogos', 'atualJogos', $('btUpJogos'));
+$('btUpBolao').onclick = () => enviarPublico($('upBolao'), 'bolao_comprovante_url', 'bolao', 'atualBolao', $('btUpBolao'));
 
 /* ---------- Início ---------- */
 desenharCartela();
