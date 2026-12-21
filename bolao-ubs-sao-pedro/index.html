@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0d0f">
+<title>BOLÃO MEGA DA VIRADA · UBS São Pedro</title>
+<meta name="claude:search" content="App de controle de um bolão da Mega da Virada entre colegas de trabalho de uma unidade de saúde. Cada participante marca um palpite de 6 dezenas numa cartela de 1 a 60, aceita as regras e paga por Pix com QR Code. O organizador confirma pagamentos, copia os jogos simples, acompanha o saldo do bolão oficial e lança o resultado para conferência automática. Visual preto e vermelho com fogos de Réveillon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--preto:#0d0d0f;--graf:#2b2b30;--verm:#d62828;--verm2:#a81c1c;--cinza:#6e6e76;--borda:#e3e3e6;--fundo:#f3f3f4;--branco:#fff;--ouro:#f4c04a;--tinta:#16161a}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--tinta);line-height:1.5;font-size:16px;overflow-x:clip}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  header{position:relative;background:radial-gradient(ellipse at 50% 0%,#2a1012 0%,var(--preto) 62%);color:#fff;overflow:hidden;padding:20px 16px 18px;border-bottom:4px solid var(--verm)}
+  .ceu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .burst{transform-box:fill-box;transform-origin:center;animation:estoura 3.2s ease-out infinite}
+  .burst line{stroke-linecap:round;stroke-width:2.4}
+  .b2{animation-delay:1.1s}.b3{animation-delay:2s}.b4{animation-delay:.6s}
+  @keyframes estoura{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
+  .estrela{animation:pisca 2.4s ease-in-out infinite}
+  @keyframes pisca{50%{opacity:.2}}
+  .topo{position:relative;max-width:720px;margin:0 auto}
+  .marca{display:flex;align-items:center;gap:10px;font-size:.78rem;font-weight:700;letter-spacing:.02em;opacity:.95}
+  .mono{width:30px;height:30px;border-radius:7px;background:var(--verm);display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:#fff}
+  .ano{font-size:clamp(4rem,19vw,7.2rem);font-weight:900;line-height:.9;letter-spacing:-.03em;margin-top:14px;background:linear-gradient(180deg,#fff 30%,#ffb3b3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ano span{color:var(--verm);-webkit-text-fill-color:var(--verm)}
+  header h1{font-size:1.3rem;font-weight:900;margin-top:4px}
+  header p{opacity:.8;font-size:.9rem}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 6px;text-align:center}
+  .stat b{display:block;font-size:1.15rem;font-weight:900}
+  .stat span{font-size:.72rem;opacity:.8}
+  .prazo{margin-top:12px;font-size:.86rem;font-weight:700;background:var(--verm);border-radius:8px;padding:7px 12px;display:inline-block}
+</style>
+<header>
+  <svg class="ceu" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="estrela" fill="#fff"><circle cx="30" cy="40" r="1.2"/><circle cx="120" cy="18" r="1"/><circle cx="215" cy="60" r="1.3"/><circle cx="380" cy="30" r="1"/><circle cx="350" cy="120" r="1.1"/><circle cx="70" cy="140" r="1"/></g>
+    <g class="burst" stroke="#d62828"><line x1="320" y1="70" x2="320" y2="30"/><line x1="320" y1="70" x2="348" y2="42"/><line x1="320" y1="70" x2="360" y2="70"/><line x1="320" y1="70" x2="348" y2="98"/><line x1="320" y1="70" x2="320" y2="110"/><line x1="320" y1="70" x2="292" y2="98"/><line x1="320" y1="70" x2="280" y2="70"/><line x1="320" y1="70" x2="292" y2="42"/></g>
+    <g class="burst b2" stroke="#ffffff"><line x1="250" y1="40" x2="250" y2="14"/><line x1="250" y1="40" x2="268" y2="22"/><line x1="250" y1="40" x2="276" y2="40"/><line x1="250" y1="40" x2="268" y2="58"/><line x1="250" y1="40" x2="250" y2="66"/><line x1="250" y1="40" x2="232" y2="58"/><line x1="250" y1="40" x2="224" y2="40"/><line x1="250" y1="40" x2="232" y2="22"/></g>
+    <g class="burst b3" stroke="#f4c04a"><line x1="365" y1="175" x2="365" y2="150"/><line x1="365" y1="175" x2="383" y2="157"/><line x1="365" y1="175" x2="390" y2="175"/><line x1="365" y1="175" x2="383" y2="193"/><line x1="365" y1="175" x2="365" y2="200"/><line x1="365" y1="175" x2="347" y2="193"/><line x1="365" y1="175" x2="340" y2="175"/><line x1="365" y1="175" x2="347" y2="157"/></g>
+    <g class="burst b4" stroke="#ff7b7b"><line x1="180" y1="22" x2="180" y2="6"/><line x1="180" y1="22" x2="191" y2="11"/><line x1="180" y1="22" x2="196" y2="22"/><line x1="180" y1="22" x2="191" y2="33"/><line x1="180" y1="22" x2="180" y2="38"/><line x1="180" y1="22" x2="169" y2="33"/><line x1="180" y1="22" x2="164" y2="22"/><line x1="180" y1="22" x2="169" y2="11"/></g>
+  </svg>
+  <div class="topo">
+    <div class="marca"><div class="mono">F</div>Organização Wilson Foster</div>
+    <div class="ano">20<span>27</span></div>
+    <h1 id="titulo">BOLÃO MEGA DA VIRADA</h1>
+    <p id="subtitulo"></p>
+    <div class="stats">
+      <div class="stat"><b id="sPessoas">–</b><span>participantes pagos</span></div>
+      <div class="stat"><b id="sTotal">–</b><span>arrecadado</span></div>
+      <div class="stat"><b id="sSaldo">–</b><span>saldo p/ bolão oficial</span></div>
+    </div>
+    <div class="prazo" id="prazo">Carregando…</div>
+  </div>
+</header>
+
+<style>
+  nav{display:flex;gap:4px;padding:8px;background:var(--branco);border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5;overflow-x:auto}
+  nav button{flex:1 0 auto;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:9px;font:inherit;font-weight:700;font-size:.9rem;color:var(--cinza);cursor:pointer}
+  nav button.on{background:var(--preto);color:#fff}
+  main{max-width:720px;margin:0 auto;padding:14px}
+  .card{background:var(--branco);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:12px}
+  h2{font-size:1.1rem;font-weight:900;margin-bottom:8px}
+  h3{font-size:.95rem;font-weight:800;margin-bottom:8px}
+  label{display:block;font-size:.86rem;font-weight:700;margin:12px 0 4px}
+  input,textarea{width:100%;padding:12px;border:1px solid var(--borda);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--tinta)}
+  input:focus,textarea:focus{outline:2px solid var(--verm);border-color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;background:var(--verm);color:#fff;text-decoration:none}
+  .btn:hover{background:var(--verm2)}
+  .btn.sec{background:var(--fundo);color:var(--tinta);border:1px solid var(--borda)}
+  .btn.esc{background:var(--preto)}
+  .btn.peq{padding:7px 11px;min-height:36px;font-size:.82rem}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,.num:focus-visible,nav button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+  .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grade{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:10px 0}
+  .num{aspect-ratio:1;border:1px solid var(--borda);border-radius:50%;background:#fff;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;color:var(--graf);padding:0}
+  .num.sel{background:var(--verm);color:#fff;border-color:var(--verm)}
+  .bolas{display:flex;gap:5px;flex-wrap:wrap}
+  .bola{width:32px;height:32px;border-radius:50%;background:var(--fundo);color:var(--graf);border:1px solid var(--borda);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem}
+  .bola.hit{background:var(--ouro);color:#3d2c00;border-color:var(--ouro)}
+  .bola.sorteio{background:var(--verm);color:#fff;border:0;width:42px;height:42px;font-size:1rem}
+  .tag{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .tag.pago{background:#e6f4ea;color:#1c6b3a}
+  .tag.pendente{background:#fff2d6;color:#7a5600}
+  .tag.cancelado{background:#fbe3e3;color:var(--verm2)}
+  .divisao{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,14fr);border-radius:10px;overflow:hidden;font-size:.82rem;font-weight:800;color:#fff;margin:10px 0 4px}
+  .divisao div{padding:9px 10px}
+  .divisao div:first-child{background:var(--graf)}
+  .divisao div:last-child{background:var(--verm)}
+  .regras{font-size:.88rem;color:#33333a;padding-left:18px}
+  .regras li{margin-bottom:6px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;font-weight:600;margin-top:14px}
+  .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--verm)}
+  .total{font-size:1.15rem;font-weight:900;margin:14px 0}
+  .msg{padding:10px 12px;border-radius:10px;font-size:.9rem;margin-top:10px}
+  .msg.erro{background:#fbe3e3;color:var(--verm2)}
+  .msg.ok{background:#e6f4ea;color:#1c6b3a}
+  .pessoa{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--borda)}
+  .pessoa:last-child{border-bottom:0}
+  .muted{color:var(--cinza);font-size:.86rem}
+  .codigo{font-size:2.2rem;font-weight:900;letter-spacing:5px;color:var(--verm);text-align:center}
+  #qr{display:flex;justify-content:center;margin:12px 0}
+  #qr img,#qr canvas{border:8px solid #fff;outline:1px solid var(--borda);border-radius:6px}
+  .copia{font-family:ui-monospace,monospace;font-size:.72rem;word-break:break-all;background:var(--fundo);padding:8px;border-radius:8px}
+  .oculto{display:none!important}
+  .resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+  .resumo div{background:var(--fundo);border-radius:10px;padding:10px 4px;font-size:.82rem}
+  .resumo b{display:block;font-size:1.25rem;font-weight:900;color:var(--verm)}
+  pre.export{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.8rem;background:var(--fundo);padding:10px;border-radius:8px;max-height:320px;overflow:auto}
+  .destaque{background:var(--preto);color:#fff;border:0}
+  .destaque .muted{color:#b9b9c0}
+  .destaque b.grande{display:block;font-size:2rem;font-weight:900;color:#fff}
+  .anexo{border:2px dashed var(--borda);border-radius:12px;padding:14px;margin-top:14px;background:var(--fundo)}
+  .anexo input[type=file]{padding:10px;background:#fff}
+  .tag.analise{background:#e7eefc;color:#2346a0}
+  .prev{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .prev img{max-width:120px;max-height:120px;border-radius:8px;border:1px solid var(--borda)}
+  footer{text-align:center;font-size:.8rem;color:var(--cinza);margin-top:18px;padding-bottom:30px}
+  footer a{color:var(--cinza)}
+</style>
+<nav>
+  <button data-aba="participar" class="on">Participar</button>
+  <button data-aba="lista">Participantes</button>
+  <button data-aba="resultado">Resultado</button>
+  <button data-aba="minha">Minha inscrição</button>
+  <button data-aba="admin" id="navAdmin" class="oculto">Organizador</button>
+</nav>
+
+<main>
+  <section id="aba-participar">
+    <div class="card" id="formCard">
+      <h2>Entre no bolão</h2>
+      <p class="muted">Pix de <b id="vPix"></b> por pessoa, com um palpite de 6 dezenas.</p>
+      <div class="divisao"><div id="dSimples"></div><div id="dBolao"></div></div>
+      <p class="muted">Seu jogo simples é feito com o seu palpite. O restante forma o bolão oficial da Caixa do grupo.</p>
+
+      <label for="fNome">Nome completo</label>
+      <input id="fNome" autocomplete="name" placeholder="Seu nome">
+      <label for="fApelido">Como quer aparecer na lista do grupo</label>
+      <input id="fApelido" placeholder="Ex.: Ana Paula (Recepção)">
+      <label for="fZap">WhatsApp com DDD</label>
+      <input id="fZap" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000">
+
+      <div class="linha" style="justify-content:space-between;margin-top:18px">
+        <h3 style="margin:0">Seu palpite <span class="muted" id="contador">(0/6)</span></h3>
+        <div class="linha"><button class="btn sec peq" id="surpresa">Surpresinha</button><button class="btn sec peq" id="limpar">Limpar</button></div>
+      </div>
+      <div class="grade" id="grade"></div>
+      <div id="escolhidos"></div>
+
+      <div class="card" style="margin-top:14px;background:var(--fundo)">
+        <h3>Regras do bolão</h3>
+        <ol class="regras" id="regras"></ol>
+      </div>
+      <label class="check"><input type="checkbox" id="fAceite"> <span>Li e concordo com as regras do bolão.</span></label>
+
+      <div class="total" id="totalForm"></div>
+      <button class="btn full" id="enviar">Enviar palpite e gerar Pix</button>
+      <div id="formMsg"></div>
+    </div>
+
+    <div class="card oculto" id="pagCard">
+      <h2>Palpite recebido! Agora é só pagar</h2>
+      <p class="muted">Guarde seu código para conferir sua inscrição:</p>
+      <div class="codigo" id="pCodigo"></div>
+      <div class="total" style="text-align:center" id="pValor"></div>
+      <div id="qr"></div>
+      <label>Pix copia e cola</label>
+      <div class="copia" id="pCopia"></div>
+      <div class="linha" style="margin-top:10px">
+        <button class="btn" id="copiarPix">Copiar código Pix</button>
+      </div>
+      <div class="pessoa" style="margin-top:10px"><div><span class="muted">Chave Pix (e-mail)</span><br><b id="pChave" style="word-break:break-all"></b></div><button class="btn sec peq" id="copiarChave">Copiar</button></div>
+      <div class="pessoa" id="linhaChave2"><div><span class="muted">Chave Pix (aleatória)</span><br><b id="pChave2" style="word-break:break-all"></b></div><button class="btn sec peq" id="copiarChave2">Copiar</button></div>
+      <p class="muted">Use qualquer uma das chaves. Valor: <b>R$ 20,00</b></p>
+      <div class="anexo">
+        <h3>Depois de pagar, anexe o comprovante aqui</h3>
+        <p class="muted">Print ou PDF do Pix, até 5 MB. Seu palpite entra na lista assim que o organizador confirmar.</p>
+        <input type="file" id="pArquivo" accept="image/*,application/pdf" style="margin-top:8px">
+        <button class="btn full" style="margin-top:10px" id="pAnexar">Enviar comprovante</button>
+        <div id="pAnexoMsg"></div>
+      </div>
+      <a class="btn sec full" style="margin-top:10px" id="zapComprovante" target="_blank" rel="noopener">Dúvidas? Falar com o organizador no WhatsApp</a>
+      <p class="muted" style="text-align:center;margin-top:6px" id="zapNumero"></p>
+      <button class="btn sec full" style="margin-top:8px" id="novaInscricao">Fazer outra inscrição</button>
+    </div>
+
+    <div class="card oculto" id="fechadoCard">
+      <h2>Inscrições encerradas</h2>
+      <p>O prazo para entrar no bolão acabou. Acompanhe os participantes, os comprovantes e o resultado aqui.</p>
+    </div>
+  </section>
+
+  <section id="aba-lista" class="oculto">
+    <div class="card" id="comprovanteBox"></div>
+    <div class="card">
+      <div class="linha" style="justify-content:space-between">
+        <h2 style="margin:0">Participantes</h2>
+        <button class="btn sec peq" id="compartilhar">Copiar convite para o grupo</button>
+      </div>
+      <p class="muted" style="margin-top:6px">Os palpites aparecem quando o pagamento é confirmado.</p>
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <section id="aba-resultado" class="oculto">
+    <div class="card" id="resultadoBox"></div>
+  </section>
+
+  <section id="aba-minha" class="oculto">
+    <div class="card">
+      <h2>Consultar minha inscrição</h2>
+      <label for="mCodigo">Código da inscrição</label>
+      <div class="linha"><input id="mCodigo" placeholder="Ex.: A1B2C" style="flex:1;text-transform:uppercase"><button class="btn" id="mBuscar">Consultar</button></div>
+      <div id="minhaRes"></div>
+    </div>
+  </section>
+
+  <section id="aba-admin" class="oculto">
+    <div class="card" id="loginCard">
+      <h2>Área do organizador</h2>
+      <label for="aEmail">E-mail</label><input id="aEmail" type="email" autocomplete="username">
+      <label for="aSenha">Senha</label><input id="aSenha" type="password" autocomplete="current-password">
+      <button class="btn full" style="margin-top:12px" id="aEntrar">Entrar</button>
+      <button class="btn sec full" style="margin-top:8px" id="aEsqueci">Esqueci minha senha</button>
+      <div id="loginMsg"></div>
+    </div>
+    <div class="card oculto" id="novaSenhaCard">
+      <h2>Crie sua nova senha</h2>
+      <p class="muted">Escolha uma senha com pelo menos 8 caracteres.</p>
+      <label for="nSenha">Nova senha</label><input id="nSenha" type="password" autocomplete="new-password">
+      <label for="nSenha2">Repita a nova senha</label><input id="nSenha2" type="password" autocomplete="new-password">
+      <button class="btn full" style="margin-top:12px" id="nSalvar">Salvar nova senha e entrar</button>
+      <div id="nMsg"></div>
+    </div>
+    <div id="adminArea" class="oculto">
+      <div class="card">
+        <div class="linha" style="justify-content:space-between"><h2 style="margin:0">Pagamentos</h2><button class="btn sec peq" id="aSair">Sair</button></div>
+        <div class="resumo" style="margin-top:10px" id="aResumo"></div>
+        <div id="aLista" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>Jogos simples para registrar</h2>
+        <p class="muted">Um jogo de 6 dezenas por participante pago. Os palpites repetidos aparecem marcados.</p>
+        <pre class="export" id="aExport"></pre>
+        <button class="btn sec" style="margin-top:8px" id="aCopiarExport">Copiar lista</button>
+        <div class="anexo">
+          <h3>Print dos jogos simples registrados</h3>
+          <input type="file" id="upJogos" accept="image/*,application/pdf">
+          <button class="btn sec full" style="margin-top:8px" id="btUpJogos">Enviar print para o grupo</button>
+          <div id="atualJogos"></div>
+        </div>
+      </div>
+      <div class="card destaque">
+        <h2>Bolão oficial da Caixa</h2>
+        <p class="muted">Saldo disponível depois dos jogos simples:</p>
+        <b class="grande" id="aSaldo"></b>
+        <p class="muted" id="aSaldoInfo"></p>
+      </div>
+      <div class="card">
+        <h3>Jogos do bolão oficial</h3>
+        <p class="muted">Uma aposta por linha, com as dezenas separadas por espaço. Elas entram na conferência do resultado.</p>
+        <textarea id="cBolao" rows="4" placeholder="04 12 23 35 41 50 58&#10;07 10 19 28 33 44 60"></textarea>
+        <div class="anexo">
+          <h3>Foto do recibo do bolão oficial</h3>
+          <input type="file" id="upBolao" accept="image/*,application/pdf">
+          <button class="btn sec full" style="margin-top:8px" id="btUpBolao">Enviar recibo para o grupo</button>
+          <div id="atualBolao"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Configurações</h2>
+        <label class="check"><input type="checkbox" id="cAberto"> <span>Inscrições abertas</span></label>
+        <label for="cPrazo">Encerramento das inscrições</label><input id="cPrazo" type="datetime-local">
+        <label for="cRes">Resultado do sorteio (6 dezenas)</label><input id="cRes" inputmode="numeric" placeholder="Ex.: 04 12 23 35 41 58">
+        <button class="btn full" style="margin-top:14px" id="cSalvar">Salvar tudo</button>
+        <div id="cMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Controle do bolão · Wilson Foster · Engenheiro Civil<br>
+    <a href="#" id="linkAdmin">Área do organizador</a>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ================= CONFIGURE AQUI ================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://prxasqrilvqhenvmmeov.supabase.co',          // Supabase > Project Settings > API
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByeGFzcXJpbHZxaGVudm1tZW92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MTcwNDcsImV4cCI6MjA5Njk5MzA0N30.Rl9BUKgxfwkb56-J0cPp9BG7Hv4-Mjoc_7Rp594NwwA',
+  TITULO: 'BOLÃO MEGA DA VIRADA',
+  GRUPO: 'UBS São Pedro · Edição 2026',
+  VALOR_PIX: 20.00,                                // valor por participante
+  VALOR_JOGO_SIMPLES: 6.00,                        // aposta simples de 6 dezenas na Caixa
+  PIX_CHAVE: 'amigosengenheirosuca@gmail.com',                // celular no formato +5511999999999, e-mail, CPF ou aleatória
+  PIX_CHAVE_2: 'e1012e2e-f948-488c-883d-d050be2184b2',  // segunda chave (aleatória), só para copiar
+  PIX_NOME: 'Jose Wilson Pereira',                 // até 25 letras
+  PIX_CIDADE: 'SAO PAULO',                         // até 15 letras
+  WHATSAPP_ORGANIZADOR: '5524992096103',           // só números, com 55 e DDD
+  DATA_SORTEIO: '01/01/2027',
+  DIAS_REPASSE: 7
+};
+/* ================================================== */
+const SALDO_POR_PESSOA = CONFIG.VALOR_PIX - CONFIG.VALOR_JOGO_SIMPLES;
+
+/* ---------- Modo demonstração (enquanto o Supabase não estiver configurado) ---------- */
+const DEMO = !/^https:\/\//.test(CONFIG.SUPABASE_URL);
+function criarDemo(){
+  const uid = () => 'x' + Math.random().toString(36).slice(2, 10);
+  const db = {
+    bolao_config: [{ id:1, aberto:true, prazo:'2026-12-29T02:59:00Z', resultado:null, comprovante_url:null, bolao_jogos:null, bolao_comprovante_url:null }],
+    bolao_participantes: [], bolao_contatos: [], bolao_palpites: [],
+    bolao_arquivos: [{ id:'exemplo', tipo:'pagamento', mime:'image/svg+xml', dados:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#eee"/><text x="150" y="105" font-size="18" text-anchor="middle" font-family="sans-serif">Comprovante de exemplo</text></svg>') }]
+  };
+  let pid = 1;
+  [['Carlos Mendes','Carlos (Civil 8º)','11987650001','pago',[4,12,23,35,41,58]],
+   ['Ana Paula Souza','Ana Paula','21987650002','pago',[1,9,17,28,36,52]],
+   ['Rafael Lima','Rafa','31987650003','pago',[5,14,22,31,47,59]],
+   ['Beatriz Nunes','Bia','71987650006','pago',[3,18,26,39,45,55]],
+   ['Juliana Costa','Ju Costa','81987650004','analise',[2,13,21,34,40,51]],
+   ['Marcos Oliveira','Marcão','62987650005','pendente',[4,12,23,35,41,58]]]
+  .forEach(([nome, apelido, zap, status, n], i) => {
+    const id = uid();
+    const an = status === 'analise';
+    db.bolao_participantes.push({ id, codigo:'DEM' + (i+1) + 'A', apelido, cotas:1, status: an ? 'pendente' : status, comprovante_path: an ? 'db:exemplo' : null, comprovante_em: an ? new Date().toISOString() : null, criado_em:new Date(Date.now() - (9-i)*36e5).toISOString() });
+    db.bolao_contatos.push({ participante_id:id, nome, whatsapp:zap });
+    db.bolao_palpites.push({ id:pid++, participante_id:id, numeros:n });
+  });
+  let logado = false;
+  const clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
+  function from(t){
+    const q = { filtros:[], upd:null, ins:null, unico:false };
+    const api = {
+      select(){ return api; }, order(){ return api; },
+      eq(k, v){ q.filtros.push([k, v]); return api; },
+      single(){ q.unico = true; return api; },
+      update(v){ q.upd = v; return api; },
+      insert(v){ q.ins = v; return api; },
+      then(ok, err){
+        if (q.ins){ const row = { id: uid(), ...clone(q.ins) }; db[t].push(row); return Promise.resolve({ data: q.unico ? clone(row) : [clone(row)], error:null }).then(ok, err); }
+        let rows = db[t].filter(r => q.filtros.every(([k, v]) => r[k] === v));
+        if (t === 'ubs_bolao_contatos' && !logado) rows = [];
+        if (q.upd){ rows.forEach(r => Object.assign(r, clone(q.upd))); return Promise.resolve({ data:null, error:null }).then(ok, err); }
+        return Promise.resolve({ data: q.unico ? clone(rows[0]) : clone(rows), error:null }).then(ok, err);
+      }
+    };
+    return api;
+  }
+  return {
+    from,
+    async rpc(nome, a){
+      if (nome === 'ubs_bolao_enviar_comprovante'){
+        const p = db.bolao_participantes.find(x => x.codigo === a.p_codigo.toUpperCase() && x.status === 'pendente');
+        if (!p) return { error:{ message:'Inscrição não encontrada ou já confirmada.' } };
+        const aid = uid(); db.bolao_arquivos.push({ id:aid, tipo:'pagamento', participante_id:p.id, mime:a.p_mime, dados:a.p_dados });
+        p.comprovante_path = 'db:' + aid; p.comprovante_em = new Date().toISOString(); return { data:true, error:null };
+      }
+      const c = db.bolao_config[0];
+      if (!c.aberto || new Date() > new Date(c.prazo)) return { error:{ message:'As inscrições estão encerradas.' } };
+      const id = uid(), codigo = Math.random().toString(36).slice(2, 7).toUpperCase();
+      db.bolao_participantes.push({ id, codigo, apelido:a.p_apelido, cotas:1, status:'pendente', criado_em:new Date().toISOString() });
+      db.bolao_contatos.push({ participante_id:id, nome:a.p_nome, whatsapp:a.p_whatsapp });
+      db.bolao_palpites.push({ id:pid++, participante_id:id, numeros:[...a.p_numeros].sort((x, y) => x - y) });
+      return { data:codigo, error:null };
+    },
+    auth: {
+      async signInWithPassword(){ logado = true; return { error:null }; },
+      async signOut(){ logado = false; return {}; },
+      async getSession(){ return { data:{ session: logado ? {} : null } }; },
+      async resetPasswordForEmail(){ return { error:null }; },
+      async updateUser(){ logado = true; return { error:null }; },
+      onAuthStateChange(){ return { data:{ subscription:{ unsubscribe(){} } } }; }
+    }
+  };
+}
+const sb = DEMO ? criarDemo() : supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+if (DEMO){
+  if (CONFIG.PIX_CHAVE.startsWith('COLE')) CONFIG.PIX_CHAVE = 'exemplo@pix.com.br';
+  document.body.insertAdjacentHTML('afterbegin', '<div style="background:#f4c04a;color:#3d2c00;text-align:center;font-size:.82rem;font-weight:800;padding:7px 10px">MODO DEMONSTRAÇÃO · dados de exemplo, nada é salvo · na Área do organizador, entre com qualquer e-mail e senha</div>');
+}
+
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const dd = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg = (el, txt, tipo='erro') => { $(el).innerHTML = txt ? `<div class="msg ${tipo}">${esc(txt)}</div>` : ''; };
+const dataHora = d => new Date(d).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+
+let S = { config:null, parts:[], palps:[], admin:false, contatos:{} };
+
+/* ---------- Textos fixos ---------- */
+$('titulo').textContent = CONFIG.TITULO;
+$('subtitulo').textContent = `${CONFIG.GRUPO} · sorteio em ${CONFIG.DATA_SORTEIO}`;
+$('vPix').textContent = brl(CONFIG.VALOR_PIX);
+$('dSimples').textContent = `${brl(CONFIG.VALOR_JOGO_SIMPLES)} · seu jogo simples`;
+$('dBolao').textContent = `${brl(SALDO_POR_PESSOA)} · bolão oficial do grupo`;
+$('totalForm').textContent = `Total a pagar: ${brl(CONFIG.VALOR_PIX)}`;
+function desenharRegras(){
+  const prazo = S.config ? dataHora(S.config.prazo) : '28/12/2026, 23:59';
+  $('regras').innerHTML = [
+    'Bolão exclusivo para os colegas de trabalho da UBS São Pedro.',
+    `Cada participante paga ${brl(CONFIG.VALOR_PIX)} por Pix e envia 1 palpite de 6 dezenas.`,
+    `${brl(CONFIG.VALOR_JOGO_SIMPLES)} viram um jogo simples com o seu palpite, registrado pelo organizador no app oficial Loterias CAIXA.`,
+    `O saldo (${brl(SALDO_POR_PESSOA)} por pessoa) é somado e usado pelo organizador para registrar um bolão oficial da Caixa em lotérica. Os jogos e o recibo são publicados aqui.`,
+    `As inscrições encerram em ${prazo}. Só vale com pagamento confirmado; inscrição não paga é cancelada.`,
+    'Qualquer prêmio, dos jogos simples ou do bolão oficial, é somado e dividido igualmente entre todos os participantes pagos, já com os impostos descontados pela Caixa.',
+    `O repasse é feito por Pix em até ${CONFIG.DIAS_REPASSE} dias depois que o prêmio cair na conta.`,
+    'O organizador não cobra taxa: todo o valor arrecadado vira aposta.'
+  ].map(r => `<li>${esc(r)}</li>`).join('');
+}
+desenharRegras();
+
+/* ---------- Abas ---------- */
+function abrir(aba){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'aba-' + aba));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => abrir(b.dataset.aba));
+$('linkAdmin').onclick = e => { e.preventDefault(); $('navAdmin').classList.remove('oculto'); abrir('admin'); scrollTo(0, 0); };
+
+/* ---------- Cartela ---------- */
+let palpite = [];
+const bolas = (nums, hits = []) => `<div class="bolas">${nums.map(n => `<span class="bola ${hits.includes(n)?'hit':''}">${dd(n)}</span>`).join('')}</div>`;
+function desenharCartela(){
+  $('grade').innerHTML = Array.from({length:60}, (_, k) => k + 1)
+    .map(n => `<button class="num ${palpite.includes(n)?'sel':''}" data-n="${n}" aria-pressed="${palpite.includes(n)}">${dd(n)}</button>`).join('');
+  $('contador').textContent = `(${palpite.length}/6)`;
+  $('escolhidos').innerHTML = palpite.length ? bolas(palpite) : '<p class="muted">Toque em 6 números ou use a Surpresinha.</p>';
+}
+$('grade').onclick = e => {
+  const b = e.target.closest('button[data-n]'); if (!b) return;
+  const n = +b.dataset.n;
+  if (palpite.includes(n)) palpite = palpite.filter(x => x !== n);
+  else if (palpite.length < 6) palpite.push(n);
+  palpite.sort((a, b) => a - b); desenharCartela();
+};
+$('surpresa').onclick = () => { const s = new Set(); while (s.size < 6) s.add(1 + Math.floor(Math.random() * 60)); palpite = [...s].sort((a, b) => a - b); desenharCartela(); };
+$('limpar').onclick = () => { palpite = []; desenharCartela(); };
+
+$('enviar').onclick = async () => {
+  msg('formMsg', '');
+  const nome = $('fNome').value.trim(), apelido = $('fApelido').value.trim(), zap = $('fZap').value.replace(/\D/g, '');
+  if (nome.length < 3) return msg('formMsg', 'Informe seu nome completo.');
+  if (apelido.length < 2) return msg('formMsg', 'Informe como quer aparecer na lista.');
+  if (zap.length < 10) return msg('formMsg', 'Informe seu WhatsApp com DDD.');
+  if (palpite.length !== 6) return msg('formMsg', 'Seu palpite precisa ter 6 dezenas.');
+  if (!$('fAceite').checked) return msg('formMsg', 'Marque que concorda com as regras.');
+  $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+  const { data, error } = await sb.rpc('ubs_bolao_inscrever', { p_nome:nome, p_apelido:apelido, p_whatsapp:zap, p_numeros:palpite });
+  $('enviar').disabled = false; $('enviar').textContent = 'Enviar palpite e gerar Pix';
+  if (error) return msg('formMsg', error.message || 'Não foi possível enviar. Tente de novo.');
+  mostrarPagamento(data, apelido);
+  carregar();
+};
+
+/* ---------- Pix (BR Code estático com valor) ---------- */
+function emv(id, v){ return id + String(v.length).padStart(2, '0') + v; }
+function crc16(s){ let c = 0xFFFF; for (let i = 0; i < s.length; i++){ c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++){ c = (c & 0x8000) ? ((c << 1) ^ 0x1021) : (c << 1); c &= 0xFFFF; } } return c.toString(16).toUpperCase().padStart(4, '0'); }
+const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+function pixPayload(valor, txid){
+  const conta = emv('00', 'br.gov.bcb.pix') + emv('01', CONFIG.PIX_CHAVE);
+  const p = emv('00','01') + emv('26', conta) + emv('52','0000') + emv('53','986') + emv('54', valor.toFixed(2)) +
+            emv('58','BR') + emv('59', semAcento(CONFIG.PIX_NOME).slice(0,25)) + emv('60', semAcento(CONFIG.PIX_CIDADE).slice(0,15)) +
+            emv('62', emv('05', ('BOLAO' + txid).replace(/[^A-Z0-9]/gi, '').slice(0,25))) + '6304';
+  return p + crc16(p);
+}
+function mostrarPagamento(codigo, apelido){
+  const payload = pixPayload(CONFIG.VALOR_PIX, codigo);
+  $('formCard').classList.add('oculto'); $('fechadoCard').classList.add('oculto'); $('pagCard').classList.remove('oculto');
+  $('pCodigo').textContent = codigo;
+  $('pValor').textContent = `Valor: ${brl(CONFIG.VALOR_PIX)}`;
+  $('pCopia').textContent = payload;
+  $('pChave').textContent = CONFIG.PIX_CHAVE;
+  $('pChave2').textContent = CONFIG.PIX_CHAVE_2 || '';
+  $('linhaChave2').classList.toggle('oculto', !CONFIG.PIX_CHAVE_2);
+  $('qr').innerHTML = ''; if (typeof QRCode !== 'undefined') new QRCode($('qr'), { text: payload, width: 200, height: 200 });
+  const txt = `Oi Wilson! Tenho uma dúvida sobre o bolão da Mega da Virada.\nCódigo: ${codigo}\nNome na lista: ${apelido}`;
+  $('zapComprovante').href = `https://wa.me/${CONFIG.WHATSAPP_ORGANIZADOR}?text=${encodeURIComponent(txt)}`;
+  $('zapNumero').textContent = 'WhatsApp do organizador: (24) 99209-6103';
+  $('copiarPix').onclick = () => copiar(payload, $('copiarPix'));
+  $('copiarChave').onclick = () => copiar(CONFIG.PIX_CHAVE, $('copiarChave'));
+  $('copiarChave2').onclick = () => copiar(CONFIG.PIX_CHAVE_2, $('copiarChave2'));
+  $('pArquivo').value = ''; msg('pAnexoMsg', '');
+  $('pAnexar').onclick = () => anexarComprovante(codigo, $('pArquivo'), 'pAnexoMsg', $('pAnexar'));
+  scrollTo(0, 0);
+}
+$('novaInscricao').onclick = () => {
+  palpite = []; desenharCartela(); $('fAceite').checked = false;
+  ['fNome','fApelido','fZap'].forEach(i => $(i).value = '');
+  $('pagCard').classList.add('oculto'); $('formCard').classList.remove('oculto'); render();
+};
+async function copiar(txt, btn){
+  const t = btn.textContent;
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copiado!'; }
+  catch { btn.textContent = 'Não deu para copiar'; }
+  setTimeout(() => btn.textContent = t, 1600);
+}
+
+/* ---------- Comprovantes (guardados no banco, imagem comprimida) ---------- */
+const TIPOS = ['image/jpeg','image/png','image/webp','application/pdf'];
+function lerComoDataURL(f){ return new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(f); }); }
+async function prepararArquivo(f){
+  if (!f) throw new Error('Escolha o arquivo do comprovante.');
+  if (!TIPOS.includes(f.type) && !f.type.startsWith('image/')) throw new Error('Envie uma foto/print (imagem) ou um PDF.');
+  if (f.type === 'application/pdf'){
+    if (f.size > 2 * 1048576) throw new Error('O PDF passa de 2 MB. Mande um print da tela em vez do PDF.');
+    return { mime: 'application/pdf', dados: await lerComoDataURL(f) };
+  }
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('Imagem inválida.')); i.src = url; });
+    const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.82, dados = c.toDataURL('image/jpeg', q);
+    while (dados.length > 2500000 && q > 0.4){ q -= 0.15; dados = c.toDataURL('image/jpeg', q); }
+    return { mime: 'image/jpeg', dados };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function anexarComprovante(codigo, input, msgEl, btn){
+  msg(msgEl, '');
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
+  try {
+    const a = await prepararArquivo(input.files[0]);
+    const { error } = await sb.rpc('ubs_bolao_enviar_comprovante', { p_codigo: codigo, p_mime: a.mime, p_dados: a.dados });
+    if (error) throw error;
+    input.value = '';
+    msg(msgEl, 'Comprovante enviado! Agora é só aguardar a confirmação do organizador.', 'ok');
+    carregar();
+  } catch (e) { msg(msgEl, e.message || 'Não foi possível enviar. Tente de novo.'); }
+  finally { btn.disabled = false; btn.textContent = t; }
+}
+async function mostrarArquivo(ref, alvo){
+  const el = $(alvo); if (!el) return;
+  if (!ref) return;
+  if (/^https?:/.test(ref)){ el.innerHTML = `<a class="btn peq" href="${esc(ref)}" target="_blank" rel="noopener">Abrir</a>`; return; }
+  el.innerHTML = '<span class="muted">Carregando…</span>';
+  const { data, error } = await sb.from('ubs_bolao_arquivos').select('mime,dados').eq('id', ref.replace(/^db:/, '')).single();
+  if (error || !data){ el.innerHTML = '<span class="muted">Não foi possível abrir o arquivo.</span>'; return; }
+  const blob = await (await fetch(data.dados)).blob(), url = URL.createObjectURL(blob);
+  el.innerHTML = data.mime === 'application/pdf'
+    ? `<a class="btn peq" href="${url}" target="_blank" rel="noopener">Abrir PDF</a>`
+    : `<div class="prev"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Comprovante" style="max-width:100%;max-height:420px"></a></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-arq]'); if (!b) return;
+  mostrarArquivo(b.dataset.arq, b.dataset.alvo);
+});
+
+/* ---------- Dados ---------- */
+async function carregar(){
+  const [c, p, q] = await Promise.all([
+    sb.from('ubs_bolao_config').select('*').eq('id', 1).single(),
+    sb.from('ubs_bolao_participantes').select('id,codigo,apelido,cotas,status,criado_em,comprovante_path,comprovante_em').order('criado_em'),
+    sb.from('ubs_bolao_palpites').select('id,participante_id,numeros').order('id')
+  ]);
+  if (c.error || !c.data){ $('prazo').textContent = 'Não foi possível carregar. Confira a configuração do Supabase.'; return; }
+  S.config = c.data; S.parts = p.data || []; S.palps = q.data || [];
+  if (S.admin){
+    const { data } = await sb.from('ubs_bolao_contatos').select('*');
+    S.contatos = Object.fromEntries((data || []).map(x => [x.participante_id, x]));
+  }
+  render();
+}
+const pagos = () => S.parts.filter(p => p.status === 'pago');
+const palpiteDe = id => (S.palps.find(x => x.participante_id === id) || {}).numeros || [];
+const aberto = () => S.config && S.config.aberto && new Date() <= new Date(S.config.prazo);
+const jogosBolao = () => Array.isArray(S.config.bolao_jogos) ? S.config.bolao_jogos : [];
+
+function render(){
+  const n = pagos().length;
+  $('sPessoas').textContent = n;
+  $('sTotal').textContent = brl(n * CONFIG.VALOR_PIX);
+  $('sSaldo').textContent = brl(n * SALDO_POR_PESSOA);
+  $('prazo').textContent = aberto() ? `Inscrições até ${dataHora(S.config.prazo)} · faltam ${faltam(new Date(S.config.prazo))}` : 'Inscrições encerradas';
+  const pagando = !$('pagCard').classList.contains('oculto');
+  if (!pagando){
+    $('formCard').classList.toggle('oculto', !aberto());
+    $('fechadoCard').classList.toggle('oculto', aberto());
+  }
+  desenharRegras(); renderLista(); renderResultado(); if (S.admin) renderAdmin();
+}
+function faltam(d){
+  const ms = d - new Date(); if (ms <= 0) return '0 min';
+  const dias = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  return dias ? `${dias}d ${h}h` : `${h}h ${m}min`;
+}
+
+const tagStatus = p => p.status === 'pago' ? '<span class="tag pago">Pago</span>'
+  : p.status === 'cancelado' ? '<span class="tag cancelado">Cancelado</span>'
+  : p.comprovante_path ? '<span class="tag analise">Comprovante em análise</span>' : '<span class="tag pendente">Aguardando pagamento</span>';
+function renderLista(){
+  const c = S.config, jb = jogosBolao();
+  $('comprovanteBox').innerHTML = `<h2>Comprovantes</h2>
+    <div class="pessoa"><div><b>Jogos simples</b><br><span class="muted">${c.comprovante_url ? 'Registrados no app da Caixa' : 'Aparece aqui quando os jogos forem registrados'}</span></div>
+      ${c.comprovante_url ? `<button class="btn peq" data-arq="${esc(c.comprovante_url)}" data-alvo="pubJogos">Ver</button>` : ''}</div>
+    <div id="pubJogos"></div>
+    <div class="pessoa"><div><b>Bolão oficial</b><br><span class="muted">${c.bolao_comprovante_url ? 'Recibo da lotérica' : 'Aparece aqui quando o bolão for registrado'}</span>
+      ${jb.length ? jb.map(j => `<div style="margin-top:6px">${bolas(j)}</div>`).join('') : ''}</div>
+      ${c.bolao_comprovante_url ? `<button class="btn peq" data-arq="${esc(c.bolao_comprovante_url)}" data-alvo="pubBolao">Ver</button>` : ''}</div>
+    <div id="pubBolao"></div>`;
+  const ordem = {pago:0, pendente:1, cancelado:2};
+  const lista = S.parts.filter(p => p.status !== 'cancelado').sort((a, b) => ordem[a.status] - ordem[b.status]);
+  $('lista').innerHTML = lista.length ? lista.map(p => `
+    <div class="pessoa"><div style="flex:1">
+      <b>${esc(p.apelido)}</b>
+      ${p.status === 'pago' ? `<div style="margin-top:6px">${bolas(palpiteDe(p.id))}</div>` : ''}
+    </div>${tagStatus(p)}</div>`).join('')
+    : '<p class="muted">Ninguém se inscreveu ainda.</p>';
+}
+$('compartilhar').onclick = () => {
+  const link = location.href.split('?')[0].split('#')[0];
+  const txt = `🎆 ${CONFIG.TITULO} — ${CONFIG.GRUPO}\nExclusivo para os colegas da UBS São Pedro!\nPix de ${brl(CONFIG.VALOR_PIX)} com 1 palpite de 6 dezenas.\nCada um tem seu jogo simples e o saldo vira um bolão oficial da Caixa do grupo.\nInscrições até ${dataHora(S.config.prazo)}.\nEntre aqui: ${link}`;
+  copiar(txt, $('compartilhar'));
+};
+
+function renderResultado(){
+  const r = S.config.resultado;
+  if (!r || r.length !== 6){
+    $('resultadoBox').innerHTML = `<h2>Resultado</h2><p class="muted">O sorteio será em ${CONFIG.DATA_SORTEIO}. Depois dele, a conferência de todos os jogos aparece aqui automaticamente.</p>`;
+    return;
+  }
+  const linhas = [
+    ...pagos().map(p => ({ quem: p.apelido, numeros: palpiteDe(p.id) })),
+    ...jogosBolao().map((j, i) => ({ quem: `Bolão oficial · jogo ${i+1}`, numeros: j }))
+  ].map(x => ({ ...x, hits: x.numeros.filter(n => r.includes(n)) })).sort((a, b) => b.hits.length - a.hits.length);
+  const cont = k => linhas.filter(x => x.hits.length >= k && (k === 6 || x.hits.length === k)).length;
+  $('resultadoBox').innerHTML = `
+    <h2>Dezenas sorteadas</h2>
+    <div class="bolas" style="margin-bottom:14px">${r.map(n => `<span class="bola sorteio">${dd(n)}</span>`).join('')}</div>
+    <div class="resumo"><div><b>${cont(6)}</b>Sena</div><div><b>${cont(5)}</b>Quina</div><div><b>${cont(4)}</b>Quadra</div></div>
+    <h3 style="margin-top:16px">Conferência de todos os jogos</h3>
+    ${linhas.map(x => `<div class="pessoa"><div>${bolas(x.numeros, x.hits)}<span class="muted">${esc(x.quem)}</span></div><b style="white-space:nowrap">${x.hits.length} acerto(s)</b></div>`).join('')}`;
+}
+
+/* ---------- Minha inscrição ---------- */
+$('mBuscar').onclick = () => {
+  const cod = $('mCodigo').value.trim().toUpperCase();
+  const p = S.parts.find(x => x.codigo === cod);
+  if (!p) return $('minhaRes').innerHTML = '<div class="msg erro">Código não encontrado.</div>';
+  $('minhaRes').innerHTML = `<div class="card" style="margin-top:12px;background:var(--fundo)">
+    <div class="linha" style="justify-content:space-between"><b>${esc(p.apelido)}</b>${tagStatus(p)}</div>
+    <div style="margin-top:10px">${bolas(palpiteDe(p.id), S.config.resultado || [])}</div>
+    ${p.status === 'pendente' ? `
+      <div class="anexo" style="background:#fff">
+        <h3>${p.comprovante_path ? 'Trocar o comprovante enviado' : 'Anexar comprovante do Pix'}</h3>
+        <input type="file" id="mArquivo" accept="image/*,application/pdf">
+        <button class="btn full" style="margin-top:8px" id="mAnexar">Enviar comprovante</button>
+        <div id="mAnexoMsg"></div>
+      </div>
+      <button class="btn sec full" style="margin-top:10px" id="mPagar">Ver Pix para pagar</button>` : ''}</div>`;
+  if ($('mPagar')) $('mPagar').onclick = () => { abrir('participar'); mostrarPagamento(p.codigo, p.apelido); };
+  if ($('mAnexar')) $('mAnexar').onclick = () => anexarComprovante(p.codigo, $('mArquivo'), 'mAnexoMsg', $('mAnexar'));
+};
+
+/* ---------- Organizador ---------- */
+$('aEntrar').onclick = async () => {
+  msg('loginMsg', '');
+  const { error } = await sb.auth.signInWithPassword({ email: $('aEmail').value.trim(), password: $('aSenha').value });
+  if (error) return msg('loginMsg', 'E-mail ou senha inválidos.');
+  await entrarAdmin();
+};
+$('aEsqueci').onclick = async () => {
+  msg('loginMsg', '');
+  const email = $('aEmail').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('loginMsg', 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".');
+  $('aEsqueci').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('aEsqueci').disabled = false;
+  if (error) return msg('loginMsg', 'Não foi possível enviar agora: ' + error.message);
+  msg('loginMsg', `Pronto! Mandamos um link para ${email}. Abra o e-mail neste mesmo aparelho e toque no link para criar a senha nova. Veja também a caixa de spam.`, 'ok');
+};
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'PASSWORD_RECOVERY'){
+    $('navAdmin').classList.remove('oculto'); abrir('admin');
+    $('loginCard').classList.add('oculto'); $('adminArea').classList.add('oculto'); $('novaSenhaCard').classList.remove('oculto');
+  }
+});
+$('nSalvar').onclick = async () => {
+  msg('nMsg', '');
+  const a = $('nSenha').value, b = $('nSenha2').value;
+  if (a.length < 8) return msg('nMsg', 'A senha precisa ter pelo menos 8 caracteres.');
+  if (a !== b) return msg('nMsg', 'As duas senhas não são iguais.');
+  $('nSalvar').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('nSalvar').disabled = false;
+  if (error) return msg('nMsg', 'Não foi possível salvar: ' + error.message);
+  $('nSenha').value = $('nSenha2').value = '';
+  $('novaSenhaCard').classList.add('oculto');
+  history.replaceState(null, '', location.pathname);
+  await entrarAdmin();
+};
+$('aSair').onclick = async () => { await sb.auth.signOut(); S.admin = false; $('adminArea').classList.add('oculto'); $('loginCard').classList.remove('oculto'); };
+async function entrarAdmin(){
+  S.admin = true; $('navAdmin').classList.remove('oculto');
+  $('loginCard').classList.add('oculto'); $('adminArea').classList.remove('oculto');
+  await carregar(); preencherConfig();
+}
+function preencherConfig(){
+  const c = S.config; $('cAberto').checked = c.aberto;
+  const d = new Date(c.prazo); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('cPrazo').value = d.toISOString().slice(0, 16);
+  mostrarAtual();
+  $('cBolao').value = jogosBolao().map(j => j.map(dd).join(' ')).join('\n');
+  $('cRes').value = (c.resultado || []).map(dd).join(' ');
+}
+let confirmarCancel = null;
+function renderAdmin(){
+  const pend = S.parts.filter(p => p.status === 'pendente'), pg = pagos();
+  $('aResumo').innerHTML = `<div><b>${pg.length}</b>pagos</div><div><b>${pend.length}</b>pendentes</div><div><b>${brl(pg.length * CONFIG.VALOR_PIX)}</b>recebido</div>`;
+  const ordem = {pendente:0, pago:1, cancelado:2};
+  $('aLista').innerHTML = [...S.parts].sort((a, b) => ordem[a.status] - ordem[b.status]).map(p => {
+    const ct = S.contatos[p.id] || {};
+    return `<div class="pessoa"><div style="flex:1">
+      <b>${esc(ct.nome || p.apelido)}</b> <span class="tag ${p.status}">${p.status}</span><br>
+      <span class="muted">${esc(p.apelido)} · código ${esc(p.codigo)}</span>
+      <div style="margin-top:6px">${bolas(palpiteDe(p.id))}</div>
+      ${p.comprovante_path ? `<div style="margin-top:6px" id="cv-${p.id}"><button class="btn sec peq" data-arq="${esc(p.comprovante_path)}" data-alvo="cv-${p.id}">Ver comprovante</button> <span class="muted">enviado ${dataHora(p.comprovante_em)}</span></div>` : '<div class="muted" style="margin-top:6px">Sem comprovante no app</div>'}
+      ${ct.whatsapp ? `<a class="muted" href="https://wa.me/55${esc(ct.whatsapp.replace(/^55/, ''))}" target="_blank" rel="noopener">WhatsApp ${esc(ct.whatsapp)}</a>` : ''}
+    </div><div class="linha" style="flex-direction:column;align-items:stretch">
+      ${p.status !== 'pago' ? `<button class="btn peq" data-st="pago" data-id="${p.id}">Confirmar pago</button>` : `<button class="btn sec peq" data-st="pendente" data-id="${p.id}">Desfazer</button>`}
+      ${p.status !== 'cancelado' ? `<button class="btn sec peq" data-st="cancelado" data-id="${p.id}">${confirmarCancel === p.id ? 'Confirmar cancelamento' : 'Cancelar'}</button>` : ''}
+    </div></div>`;
+  }).join('') || '<p class="muted">Nenhuma inscrição ainda.</p>';
+  const vistos = {}; let i = 0;
+  const linhas = pg.map(p => {
+    const nums = palpiteDe(p.id), k = nums.join('-'); vistos[k] = (vistos[k] || 0) + 1;
+    return `${dd(++i)}) ${nums.map(dd).join(' ')}  — ${p.apelido}${vistos[k] > 1 ? '  ⚠ REPETIDO' : ''}`;
+  });
+  $('aExport').textContent = `${CONFIG.TITULO} — ${linhas.length} jogos simples — ${brl(linhas.length * CONFIG.VALOR_JOGO_SIMPLES)}\n\n` + (linhas.join('\n') || 'Nenhum participante pago ainda.');
+  const saldo = pg.length * SALDO_POR_PESSOA;
+  $('aSaldo').textContent = brl(saldo);
+  $('aSaldoInfo').textContent = `${pg.length} pagos × ${brl(SALDO_POR_PESSOA)}. Os jogos simples custam ${brl(pg.length * CONFIG.VALOR_JOGO_SIMPLES)}. Na lotérica, o bolão da Mega precisa de 2 a 100 cotas, até 10 apostas por recibo, todas com a mesma quantidade de dezenas.`;
+}
+$('aLista').onclick = async e => {
+  const b = e.target.closest('button[data-st]'); if (!b) return;
+  if (b.dataset.st === 'cancelado' && confirmarCancel !== b.dataset.id){ confirmarCancel = b.dataset.id; renderAdmin(); return; }
+  confirmarCancel = null; b.disabled = true;
+  const { error } = await sb.from('ubs_bolao_participantes').update({ status: b.dataset.st }).eq('id', b.dataset.id);
+  if (error) msg('cMsg', 'Não foi possível atualizar: ' + error.message);
+  carregar();
+};
+$('aCopiarExport').onclick = () => copiar($('aExport').textContent, $('aCopiarExport'));
+$('cSalvar').onclick = async () => {
+  msg('cMsg', '');
+  const lerNums = t => t.trim().split(/[\s,;-]+/).filter(Boolean).map(Number);
+  const res = $('cRes').value.trim() ? lerNums($('cRes').value) : null;
+  if (res && (res.length !== 6 || new Set(res).size !== 6 || res.some(n => !(n >= 1 && n <= 60))))
+    return msg('cMsg', 'O resultado precisa ter 6 dezenas diferentes de 1 a 60.');
+  const jogos = $('cBolao').value.split('\n').map(l => l.trim()).filter(Boolean).map(lerNums);
+  const ruim = jogos.findIndex(j => j.length < 6 || j.length > 20 || new Set(j).size !== j.length || j.some(n => !(n >= 1 && n <= 60)));
+  if (ruim >= 0) return msg('cMsg', `O jogo ${ruim + 1} do bolão precisa ter de 6 a 20 dezenas diferentes, de 1 a 60.`);
+  if (!$('cPrazo').value) return msg('cMsg', 'Informe a data de encerramento.');
+  const upd = {
+    aberto: $('cAberto').checked,
+    prazo: new Date($('cPrazo').value).toISOString(),
+    bolao_jogos: jogos.length ? jogos.map(j => j.sort((a, b) => a - b)) : null,
+    resultado: res ? res.sort((a, b) => a - b) : null
+  };
+  const { error } = await sb.from('ubs_bolao_config').update(upd).eq('id', 1);
+  if (error) return msg('cMsg', 'Erro ao salvar: ' + error.message);
+  msg('cMsg', 'Tudo salvo.', 'ok'); carregar();
+};
+
+function mostrarAtual(){
+  const c = S.config, bloco = (ref, alvo) => ref
+    ? `<div class="prev"><button class="btn peq" data-arq="${esc(ref)}" data-alvo="${alvo}">Ver o que está publicado</button><span class="muted">já visível para o grupo</span></div><div id="${alvo}"></div>`
+    : '<p class="muted" style="margin-top:6px">Nada enviado ainda.</p>';
+  $('atualJogos').innerHTML = bloco(c.comprovante_url, 'verJogos');
+  $('atualBolao').innerHTML = bloco(c.bolao_comprovante_url, 'verBolao');
+}
+async function enviarPublico(input, campo, tipo, msgEl, btn){
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
+  try {
+    const a = await prepararArquivo(input.files[0]);
+    const ins = await sb.from('ubs_bolao_arquivos').insert({ tipo, mime: a.mime, dados: a.dados }).select('id').single();
+    if (ins.error) throw ins.error;
+    const up = await sb.from('ubs_bolao_config').update({ [campo]: 'db:' + ins.data.id }).eq('id', 1);
+    if (up.error) throw up.error;
+    input.value = ''; await carregar(); mostrarAtual();
+    $(msgEl).insertAdjacentHTML('beforeend', '<div class="msg ok">Enviado! Já aparece para todos na aba Participantes.</div>');
+  } catch (e) { $(msgEl).insertAdjacentHTML('beforeend', `<div class="msg erro">${esc(e.message || 'Erro ao enviar.')}</div>`); }
+  finally { btn.disabled = false; btn.textContent = t; }
+}
+$('btUpJogos').onclick = () => enviarPublico($('upJogos'), 'comprovante_url', 'jogos', 'atualJogos', $('btUpJogos'));
+$('btUpBolao').onclick = () => enviarPublico($('upBolao'), 'bolao_comprovante_url', 'bolao', 'atualBolao', $('btUpBolao'));
+
+/* ---------- Início ---------- */
+desenharCartela();
+const recuperando = /type=recovery/.test(location.hash);
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session && !recuperando) await entrarAdmin(); else await carregar();
+  if (location.search.includes('admin') || location.hash === '#organizador'){ $('navAdmin').classList.remove('oculto'); abrir('admin'); }
+  setInterval(carregar, 60000);
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#fNome,#fApelido,#fZap,#fAceite,#mCodigo').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
