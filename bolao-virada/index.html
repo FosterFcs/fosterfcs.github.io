@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0d0f">
-<title>Bolão da Mega da Virada 2026</title>
+<title>BOLÃO MEGA DA VIRADA 2026</title>
 <meta name="claude:search" content="App de controle de um bolão da Mega da Virada entre colegas. Cada participante marca um palpite de 6 dezenas numa cartela de 1 a 60, aceita as regras e paga por Pix com QR Code. O organizador confirma pagamentos, copia os jogos simples, acompanha o saldo do bolão oficial e lança o resultado para conferência automática. Visual preto e vermelho com fogos de Réveillon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
   <div class="topo">
     <div class="marca"><div class="mono">F</div>Organização Wilson Foster</div>
     <div class="ano">20<span>27</span></div>
-    <h1 id="titulo">Bolão da Mega da Virada</h1>
+    <h1 id="titulo">BOLÃO MEGA DA VIRADA</h1>
     <p id="subtitulo"></p>
     <div class="stats">
       <div class="stat"><b id="sPessoas">–</b><span>participantes pagos</span></div>
@@ -302,8 +302,8 @@
 const CONFIG = {
   SUPABASE_URL: 'https://prxasqrilvqhenvmmeov.supabase.co',          // Supabase > Project Settings > API
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByeGFzcXJpbHZxaGVudm1tZW92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MTcwNDcsImV4cCI6MjA5Njk5MzA0N30.Rl9BUKgxfwkb56-J0cPp9BG7Hv4-Mjoc_7Rp594NwwA',
-  TITULO: 'Bolão da Mega da Virada',
-  GRUPO: 'Colegas da Faculdade',
+  TITULO: 'BOLÃO MEGA DA VIRADA',
+  GRUPO: 'Edição 2026',
   VALOR_PIX: 20.00,                                // valor por participante
   VALOR_JOGO_SIMPLES: 6.00,                        // aposta simples de 6 dezenas na Caixa
   PIX_CHAVE: 'amigosengenheirosuca@gmail.com',                // celular no formato +5511999999999, e-mail, CPF ou aleatória
@@ -623,7 +623,7 @@ function renderLista(){
 }
 $('compartilhar').onclick = () => {
   const link = location.href.split('?')[0].split('#')[0];
-  const txt = `🎆 ${CONFIG.TITULO} — ${CONFIG.GRUPO}\nPix de ${brl(CONFIG.VALOR_PIX)} com 1 palpite de 6 dezenas.\nCada um tem seu jogo simples e o saldo vira um bolão oficial da Caixa do grupo.\nInscrições até ${dataHora(S.config.prazo)}.\nEntre aqui: ${link}`;
+  const txt = `🎆 ${CONFIG.TITULO} — ${CONFIG.GRUPO}\nVale para você e para quem mais quiser entrar!\nPix de ${brl(CONFIG.VALOR_PIX)} com 1 palpite de 6 dezenas.\nCada um tem seu jogo simples e o saldo vira um bolão oficial da Caixa do grupo.\nInscrições até ${dataHora(S.config.prazo)}.\nEntre aqui: ${link}`;
   copiar(txt, $('compartilhar'));
 };
 
