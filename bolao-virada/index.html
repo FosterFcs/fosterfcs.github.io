@@ -231,7 +231,16 @@
       <label for="aEmail">E-mail</label><input id="aEmail" type="email" autocomplete="username">
       <label for="aSenha">Senha</label><input id="aSenha" type="password" autocomplete="current-password">
       <button class="btn full" style="margin-top:12px" id="aEntrar">Entrar</button>
+      <button class="btn sec full" style="margin-top:8px" id="aEsqueci">Esqueci minha senha</button>
       <div id="loginMsg"></div>
+    </div>
+    <div class="card oculto" id="novaSenhaCard">
+      <h2>Crie sua nova senha</h2>
+      <p class="muted">Escolha uma senha com pelo menos 8 caracteres.</p>
+      <label for="nSenha">Nova senha</label><input id="nSenha" type="password" autocomplete="new-password">
+      <label for="nSenha2">Repita a nova senha</label><input id="nSenha2" type="password" autocomplete="new-password">
+      <button class="btn full" style="margin-top:12px" id="nSalvar">Salvar nova senha e entrar</button>
+      <div id="nMsg"></div>
     </div>
     <div id="adminArea" class="oculto">
       <div class="card">
@@ -374,7 +383,10 @@ function criarDemo(){
     auth: {
       async signInWithPassword(){ logado = true; return { error:null }; },
       async signOut(){ logado = false; return {}; },
-      async getSession(){ return { data:{ session: logado ? {} : null } }; }
+      async getSession(){ return { data:{ session: logado ? {} : null } }; },
+      async resetPasswordForEmail(){ return { error:null }; },
+      async updateUser(){ logado = true; return { error:null }; },
+      onAuthStateChange(){ return { data:{ subscription:{ unsubscribe(){} } } }; }
     }
   };
 }
@@ -636,6 +648,36 @@ $('aEntrar').onclick = async () => {
   if (error) return msg('loginMsg', 'E-mail ou senha inválidos.');
   await entrarAdmin();
 };
+$('aEsqueci').onclick = async () => {
+  msg('loginMsg', '');
+  const email = $('aEmail').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('loginMsg', 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".');
+  $('aEsqueci').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('aEsqueci').disabled = false;
+  if (error) return msg('loginMsg', 'Não foi possível enviar agora: ' + error.message);
+  msg('loginMsg', `Pronto! Mandamos um link para ${email}. Abra o e-mail neste mesmo aparelho e toque no link para criar a senha nova. Veja também a caixa de spam.`, 'ok');
+};
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'PASSWORD_RECOVERY'){
+    $('navAdmin').classList.remove('oculto'); abrir('admin');
+    $('loginCard').classList.add('oculto'); $('adminArea').classList.add('oculto'); $('novaSenhaCard').classList.remove('oculto');
+  }
+});
+$('nSalvar').onclick = async () => {
+  msg('nMsg', '');
+  const a = $('nSenha').value, b = $('nSenha2').value;
+  if (a.length < 8) return msg('nMsg', 'A senha precisa ter pelo menos 8 caracteres.');
+  if (a !== b) return msg('nMsg', 'As duas senhas não são iguais.');
+  $('nSalvar').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('nSalvar').disabled = false;
+  if (error) return msg('nMsg', 'Não foi possível salvar: ' + error.message);
+  $('nSenha').value = $('nSenha2').value = '';
+  $('novaSenhaCard').classList.add('oculto');
+  history.replaceState(null, '', location.pathname);
+  await entrarAdmin();
+};
 $('aSair').onclick = async () => { await sb.auth.signOut(); S.admin = false; $('adminArea').classList.add('oculto'); $('loginCard').classList.remove('oculto'); };
 async function entrarAdmin(){
   S.admin = true; $('navAdmin').classList.remove('oculto');
@@ -743,9 +785,10 @@ $('btUpBolao').onclick = () => enviarPublico($('upBolao'), 'bolao_comprovante_ur
 
 /* ---------- Início ---------- */
 desenharCartela();
+const recuperando = /type=recovery/.test(location.hash);
 (async () => {
   const { data } = await sb.auth.getSession();
-  if (data.session) await entrarAdmin(); else await carregar();
+  if (data.session && !recuperando) await entrarAdmin(); else await carregar();
   if (location.search.includes('admin') || location.hash === '#organizador'){ $('navAdmin').classList.remove('oculto'); abrir('admin'); }
   setInterval(carregar, 60000);
 })();
