@@ -363,6 +363,7 @@ function criarDemo(){
   return {
     from,
     async rpc(nome, a){
+      if (nome === 'bolao_is_admin') return { data: logado, error:null };
       if (nome === 'ubs_bolao_enviar_comprovante'){
         const p = db.bolao_participantes.find(x => x.codigo === a.p_codigo.toUpperCase() && x.status === 'pendente');
         if (!p) return { error:{ message:'Inscrição não encontrada ou já confirmada.' } };
@@ -706,6 +707,14 @@ $('nSalvar').onclick = async () => {
 };
 $('aSair').onclick = async () => { await sb.auth.signOut(); S.admin = false; $('adminArea').classList.add('oculto'); $('loginCard').classList.remove('oculto'); };
 async function entrarAdmin(){
+  const chk = await sb.rpc('bolao_is_admin');
+  if (chk.error || chk.data !== true){
+    await sb.auth.signOut();
+    abrir('admin'); $('navAdmin').classList.remove('oculto');
+    $('adminArea').classList.add('oculto'); $('novaSenhaCard').classList.add('oculto'); $('loginCard').classList.remove('oculto');
+    msg('loginMsg', 'Esta conta não é de organizador do bolão. Entre com o e-mail de organizador.');
+    return;
+  }
   S.admin = true; $('navAdmin').classList.remove('oculto');
   $('loginCard').classList.add('oculto'); $('adminArea').classList.remove('oculto');
   await carregar(); preencherConfig();
@@ -750,8 +759,8 @@ $('aLista').onclick = async e => {
   const b = e.target.closest('button[data-st]'); if (!b) return;
   if (b.dataset.st === 'cancelado' && confirmarCancel !== b.dataset.id){ confirmarCancel = b.dataset.id; renderAdmin(); return; }
   confirmarCancel = null; b.disabled = true;
-  const { error } = await sb.from('ubs_bolao_participantes').update({ status: b.dataset.st }).eq('id', b.dataset.id);
-  if (error) msg('cMsg', 'Não foi possível atualizar: ' + error.message);
+  const { data: upd, error } = await sb.from('ubs_bolao_participantes').update({ status: b.dataset.st }).eq('id', b.dataset.id).select('id');
+  if (error || (!DEMO && (!upd || !upd.length))) $('aResumo').insertAdjacentHTML('afterend', '<div class="msg erro">Não foi possível atualizar. Saia e entre de novo com o e-mail de organizador.</div>');
   carregar();
 };
 $('aCopiarExport').onclick = () => copiar($('aExport').textContent, $('aCopiarExport'));
