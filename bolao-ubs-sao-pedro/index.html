@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0d0f">
-<title>BOLÃO MEGA DA VIRADA · UBS São Pedro</title>
+<title>BOLÃO MEGA DA VIRADA · ACS UBS São Pedro</title>
 <meta name="claude:search" content="App de controle de um bolão da Mega da Virada entre colegas de trabalho de uma unidade de saúde. Cada participante marca um palpite de 6 dezenas numa cartela de 1 a 60, aceita as regras e paga por Pix com QR Code. O organizador confirma pagamentos, copia os jogos simples, acompanha o saldo do bolão oficial e lança o resultado para conferência automática. Visual preto e vermelho com fogos de Réveillon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -146,7 +146,7 @@
       <label for="fNome">Nome completo</label>
       <input id="fNome" autocomplete="name" placeholder="Seu nome">
       <label for="fApelido">Como quer aparecer na lista do grupo</label>
-      <input id="fApelido" placeholder="Ex.: Ana Paula (Recepção)">
+      <input id="fApelido" placeholder="Ex.: Ana Paula (Equipe 2)">
       <label for="fZap">WhatsApp com DDD</label>
       <input id="fZap" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000">
 
@@ -303,7 +303,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://prxasqrilvqhenvmmeov.supabase.co',          // Supabase > Project Settings > API
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByeGFzcXJpbHZxaGVudm1tZW92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MTcwNDcsImV4cCI6MjA5Njk5MzA0N30.Rl9BUKgxfwkb56-J0cPp9BG7Hv4-Mjoc_7Rp594NwwA',
   TITULO: 'BOLÃO MEGA DA VIRADA',
-  GRUPO: 'UBS São Pedro · Edição 2026',
+  GRUPO: 'ACS UBS São Pedro · Edição 2026',
   VALOR_PIX: 20.00,                                // valor por participante
   VALOR_JOGO_SIMPLES: 6.00,                        // aposta simples de 6 dezenas na Caixa
   PIX_CHAVE: 'amigosengenheirosuca@gmail.com',                // celular no formato +5511999999999, e-mail, CPF ou aleatória
@@ -412,7 +412,7 @@ $('totalForm').textContent = `Total a pagar: ${brl(CONFIG.VALOR_PIX)}`;
 function desenharRegras(){
   const prazo = S.config ? dataHora(S.config.prazo) : '28/12/2026, 23:59';
   $('regras').innerHTML = [
-    'Bolão exclusivo para os colegas de trabalho da UBS São Pedro.',
+    'Bolão exclusivo para os colegas ACS da UBS São Pedro.',
     `Cada participante paga ${brl(CONFIG.VALOR_PIX)} por Pix e envia 1 palpite de 6 dezenas.`,
     `${brl(CONFIG.VALOR_JOGO_SIMPLES)} viram um jogo simples com o seu palpite, registrado pelo organizador no app oficial Loterias CAIXA.`,
     `O saldo (${brl(SALDO_POR_PESSOA)} por pessoa) é somado e usado pelo organizador para registrar um bolão oficial da Caixa em lotérica. Os jogos e o recibo são publicados aqui.`,
@@ -624,7 +624,7 @@ function renderLista(){
 }
 $('compartilhar').onclick = () => {
   const link = location.href.split('?')[0].split('#')[0];
-  const txt = `🎆 ${CONFIG.TITULO} — ${CONFIG.GRUPO}\nExclusivo para os colegas da UBS São Pedro!\nPix de ${brl(CONFIG.VALOR_PIX)} com 1 palpite de 6 dezenas.\nCada um tem seu jogo simples e o saldo vira um bolão oficial da Caixa do grupo.\nInscrições até ${dataHora(S.config.prazo)}.\nEntre aqui: ${link}`;
+  const txt = `🎆 ${CONFIG.TITULO} — ${CONFIG.GRUPO}\nExclusivo para os ACS da UBS São Pedro!\nPix de ${brl(CONFIG.VALOR_PIX)} com 1 palpite de 6 dezenas.\nCada um tem seu jogo simples e o saldo vira um bolão oficial da Caixa do grupo.\nInscrições até ${dataHora(S.config.prazo)}.\nEntre aqui: ${link}`;
   copiar(txt, $('compartilhar'));
 };
 
