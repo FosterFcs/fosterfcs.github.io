@@ -252,7 +252,20 @@
         <h2>Jogos simples para registrar</h2>
         <p class="muted">Um jogo de 6 dezenas por participante pago. Os palpites repetidos aparecem marcados.</p>
         <pre class="export" id="aExport"></pre>
-        <button class="btn sec" style="margin-top:8px" id="aCopiarExport">Copiar lista</button>
+        <div class="linha" style="margin-top:8px"><button class="btn" id="aModoReg">Registrar um a um</button><button class="btn sec" id="aCopiarExport">Copiar lista</button></div>
+        <div id="modoReg" class="oculto" style="margin-top:14px">
+          <div class="card destaque" style="text-align:center">
+            <p class="muted" id="regProg"></p>
+            <div id="regBar" style="height:8px;background:#333;border-radius:8px;overflow:hidden;margin:8px 0 14px"><div id="regBarIn" style="height:100%;width:0;background:var(--verm)"></div></div>
+            <div id="regBolas" class="bolas" style="justify-content:center;gap:8px"></div>
+            <p id="regNome" style="margin-top:12px;font-weight:700"></p>
+            <div class="linha" style="justify-content:center;margin-top:14px">
+              <button class="btn sec" id="regVoltar">← Anterior</button>
+              <button class="btn" id="regFeito">✓ Registrei, próximo</button>
+            </div>
+            <button class="btn sec peq" style="margin-top:12px" id="regZerar">Recomeçar do zero</button>
+          </div>
+        </div>
         <div class="anexo">
           <h3>Print dos jogos simples registrados</h3>
           <input type="file" id="upJogos" accept="image/*,application/pdf">
@@ -807,6 +820,36 @@ async function enviarPublico(input, campo, tipo, msgEl, btn){
 }
 $('btUpJogos').onclick = () => enviarPublico($('upJogos'), 'comprovante_url', 'jogos', 'atualJogos', $('btUpJogos'));
 $('btUpBolao').onclick = () => enviarPublico($('upBolao'), 'bolao_comprovante_url', 'bolao', 'atualBolao', $('btUpBolao'));
+
+/* ---------- Modo registro (um jogo por vez) ---------- */
+const REG_KEY = 'reg-jogos:' + location.pathname;
+let regFeitos = new Set(), regIdx = 0;
+try { regFeitos = new Set(JSON.parse(localStorage.getItem(REG_KEY) || '[]')); } catch {}
+const salvarReg = () => { try { localStorage.setItem(REG_KEY, JSON.stringify([...regFeitos])); } catch {} };
+const jogosReg = () => pagos().map(p => ({ id: String((S.palps.find(x => x.participante_id === p.id) || {}).id), nome: p.apelido, nums: palpiteDe(p.id) }));
+function desenharReg(){
+  const js = jogosReg(), feitos = js.filter(j => regFeitos.has(j.id)).length;
+  if (!js.length){ $('regProg').textContent = 'Nenhum jogo pago ainda.'; $('regBolas').innerHTML = ''; $('regNome').textContent = ''; return; }
+  regIdx = Math.max(0, Math.min(regIdx, js.length - 1));
+  const j = js[regIdx], ok = regFeitos.has(j.id);
+  $('regProg').textContent = `Jogo ${regIdx + 1} de ${js.length} · ${feitos} registrado(s)` + (feitos === js.length ? ' · TODOS REGISTRADOS ✓' : '');
+  $('regBarIn').style.width = (100 * feitos / js.length) + '%';
+  $('regBolas').innerHTML = j.nums.map(n => `<span class="bola sorteio" style="width:50px;height:50px;font-size:1.25rem;${ok ? 'background:#1c6b3a' : ''}">${dd(n)}</span>`).join('');
+  $('regNome').textContent = j.nome + (ok ? ' · já registrado' : '');
+  $('regFeito').textContent = ok ? 'Próximo →' : '✓ Registrei, próximo';
+}
+$('aModoReg').onclick = () => {
+  $('modoReg').classList.toggle('oculto');
+  const js = jogosReg(), i = js.findIndex(j => !regFeitos.has(j.id)); regIdx = i < 0 ? 0 : i;
+  desenharReg(); $('modoReg').scrollIntoView({ behavior:'smooth', block:'start' });
+};
+$('regFeito').onclick = () => { const js = jogosReg(); if (!js.length) return; regFeitos.add(js[regIdx].id); salvarReg(); if (regIdx < js.length - 1) regIdx++; desenharReg(); };
+$('regVoltar').onclick = () => { regIdx--; desenharReg(); };
+let zerarConf = false;
+$('regZerar').onclick = () => {
+  if (!zerarConf){ zerarConf = true; $('regZerar').textContent = 'Toque de novo para confirmar'; setTimeout(() => { zerarConf = false; $('regZerar').textContent = 'Recomeçar do zero'; }, 3000); return; }
+  zerarConf = false; regFeitos.clear(); salvarReg(); regIdx = 0; $('regZerar').textContent = 'Recomeçar do zero'; desenharReg();
+};
 
 /* ---------- Início ---------- */
 desenharCartela();
