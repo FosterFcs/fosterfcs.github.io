@@ -613,7 +613,7 @@ function render(){
     $('formCard').classList.toggle('oculto', !aberto());
     $('fechadoCard').classList.toggle('oculto', aberto());
   }
-  desenharRegras(); renderLista(); renderResultado(); if (S.admin) renderAdmin();
+  desenharRegras(); renderCortesia(); renderLista(); renderResultado(); if (S.admin) renderAdmin();
 }
 function faltam(d){
   const ms = d - new Date(); if (ms <= 0) return '0 min';
@@ -627,9 +627,8 @@ const tagStatus = p => p.status === 'pago' ? '<span class="tag pago">Pago</span>
 const cortesia = () => Array.isArray(CONFIG.CORTESIA) && CONFIG.CORTESIA.length === 6 ? CONFIG.CORTESIA : null;
 function renderCortesia(){
   const j = cortesia(); $('cortesiaBox').classList.toggle('oculto', !j); if (!j) return;
-  $('cortesiaBox').innerHTML = `<span class="selo">🎁 JOGO EXTRA</span><h2>1 jogo simples de cortesia do Foster</h2>${bolas(j)}<p>Presente para o grupo, sem custo para ninguém. Se for premiado, o valor é dividido igualmente entre todos os participantes pagos.</p>`;
+  $('cortesiaBox').innerHTML = `<span class="selo">🎁 JOGO EXTRA</span><h2>1 jogo simples de cortesia do Foster</h2>${bolas(j)}<p>Jogo extra pago pelo Foster, sem custo para o grupo.<br>Se for premiado: <b>50% fica com o Foster</b> e <b>50% é dividido igualmente entre as ${pagos().length || 39} inscrições pagas</b>.</p>`;
 }
-renderCortesia();
 function renderLista(){
   const c = S.config, jb = jogosBolao();
   $('comprovanteBox').innerHTML = `<h2>Comprovantes</h2>
@@ -664,7 +663,7 @@ function renderResultado(){
   const linhas = [
     ...pagos().map(p => ({ quem: p.apelido, numeros: palpiteDe(p.id) })),
     ...jogosBolao().map((j, i) => ({ quem: `Bolão oficial · jogo ${i+1}`, numeros: j })),
-    ...(cortesia() ? [{ quem: '🎁 Cortesia do Foster', numeros: cortesia() }] : [])
+    ...(cortesia() ? [{ quem: '🎁 Cortesia do Foster (50% Foster · 50% grupo)', numeros: cortesia() }] : [])
   ].map(x => ({ ...x, hits: x.numeros.filter(n => r.includes(n)) })).sort((a, b) => b.hits.length - a.hits.length);
   const cont = k => linhas.filter(x => x.hits.length >= k && (k === 6 || x.hits.length === k)).length;
   $('resultadoBox').innerHTML = `
