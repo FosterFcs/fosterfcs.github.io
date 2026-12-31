@@ -118,6 +118,12 @@
   pre.export{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.8rem;background:var(--fundo);padding:10px;border-radius:8px;max-height:320px;overflow:auto}
   .destaque{background:var(--preto);color:#fff;border:0}
   .destaque .muted{color:#b9b9c0}
+  .cortesia{background:linear-gradient(135deg,#ffdf8a,var(--ouro));border:3px solid var(--verm);color:#3d2c00;text-align:center}
+  .cortesia .selo{display:inline-block;background:var(--verm);color:#fff;font-size:.78rem;font-weight:900;padding:4px 12px;border-radius:20px}
+  .cortesia h2{font-size:1.4rem;margin:8px 0}
+  .cortesia .bolas{justify-content:center;margin:10px 0}
+  .cortesia .bola{width:42px;height:42px;font-size:1.05rem;background:var(--verm);color:#fff;border:0}
+  .cortesia p{font-size:.9rem;font-weight:600}
   .destaque b.grande{display:block;font-size:2rem;font-weight:900;color:#fff}
   .anexo{border:2px dashed var(--borda);border-radius:12px;padding:14px;margin-top:14px;background:var(--fundo)}
   .anexo input[type=file]{padding:10px;background:#fff}
@@ -136,6 +142,7 @@
 </nav>
 
 <main>
+  <div class="card cortesia oculto" id="cortesiaBox"></div>
   <section id="aba-participar">
     <div class="card" id="formCard">
       <h2>Entre no bolão</h2>
@@ -317,6 +324,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByeGFzcXJpbHZxaGVudm1tZW92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MTcwNDcsImV4cCI6MjA5Njk5MzA0N30.Rl9BUKgxfwkb56-J0cPp9BG7Hv4-Mjoc_7Rp594NwwA',
   TITULO: 'BOLÃO MEGA DA VIRADA',
   GRUPO: 'Edição 2026',
+  CORTESIA: [10, 14, 28, 30, 34, 56],              // jogo extra oferecido pelo Foster ao grupo ([] para esconder)
   VALOR_PIX: 20.00,                                // valor por participante
   VALOR_JOGO_SIMPLES: 6.00,                        // aposta simples de 6 dezenas na Caixa
   PIX_CHAVE: 'amigosengenheirosuca@gmail.com',                // celular no formato +5511999999999, e-mail, CPF ou aleatória
@@ -616,10 +624,16 @@ function faltam(d){
 const tagStatus = p => p.status === 'pago' ? '<span class="tag pago">Pago</span>'
   : p.status === 'cancelado' ? '<span class="tag cancelado">Cancelado</span>'
   : p.comprovante_path ? '<span class="tag analise">Comprovante em análise</span>' : '<span class="tag pendente">Aguardando pagamento</span>';
+const cortesia = () => Array.isArray(CONFIG.CORTESIA) && CONFIG.CORTESIA.length === 6 ? CONFIG.CORTESIA : null;
+function renderCortesia(){
+  const j = cortesia(); $('cortesiaBox').classList.toggle('oculto', !j); if (!j) return;
+  $('cortesiaBox').innerHTML = `<span class="selo">🎁 JOGO EXTRA</span><h2>1 jogo simples de cortesia do Foster</h2>${bolas(j)}<p>Presente para o grupo, sem custo para ninguém. Se for premiado, o valor é dividido igualmente entre todos os participantes pagos.</p>`;
+}
+renderCortesia();
 function renderLista(){
   const c = S.config, jb = jogosBolao();
   $('comprovanteBox').innerHTML = `<h2>Comprovantes</h2>
-    <div class="pessoa"><div><b>Jogos simples</b><br><span class="muted">${c.comprovante_url ? 'Registrados no app da Caixa' : 'Aparece aqui quando os jogos forem registrados'}</span></div>
+    <div class="pessoa"><div><b>Jogos simples</b><br><span class="muted">${c.comprovante_url ? 'Recibos dos 39 jogos + cortesia do Foster' : 'Aparece aqui quando os jogos forem registrados'}</span></div>
       ${c.comprovante_url ? `<button class="btn peq" data-arq="${esc(c.comprovante_url)}" data-alvo="pubJogos">Ver</button>` : ''}</div>
     <div id="pubJogos"></div>
     <div class="pessoa"><div><b>Bolão oficial</b><br><span class="muted">${c.bolao_comprovante_url ? 'Recibo da lotérica' : 'Aparece aqui quando o bolão for registrado'}</span>
@@ -649,7 +663,8 @@ function renderResultado(){
   }
   const linhas = [
     ...pagos().map(p => ({ quem: p.apelido, numeros: palpiteDe(p.id) })),
-    ...jogosBolao().map((j, i) => ({ quem: `Bolão oficial · jogo ${i+1}`, numeros: j }))
+    ...jogosBolao().map((j, i) => ({ quem: `Bolão oficial · jogo ${i+1}`, numeros: j })),
+    ...(cortesia() ? [{ quem: '🎁 Cortesia do Foster', numeros: cortesia() }] : [])
   ].map(x => ({ ...x, hits: x.numeros.filter(n => r.includes(n)) })).sort((a, b) => b.hits.length - a.hits.length);
   const cont = k => linhas.filter(x => x.hits.length >= k && (k === 6 || x.hits.length === k)).length;
   $('resultadoBox').innerHTML = `
